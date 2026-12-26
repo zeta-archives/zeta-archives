@@ -14,6 +14,7 @@
   <p><img src="./assets/projects_header.svg" width="100%" alt="Projects" /></p>
   <p>
     <a href="https://github.com/zeta-archives/ZeroWaste"><img src="./assets/project_1.svg" width="49%" alt="ZeroWaste" /></a>
+    <a href="https://github.com/zeta-archives/VISION"><img src="./assets/project_2.svg" width="49%" alt="VISION" /></a>
   </p>
 
   <p><a href="https://github.com/zeta-archives"><img src="./assets/link_1.svg" width="42%" alt="GitHub" /></a></p>
