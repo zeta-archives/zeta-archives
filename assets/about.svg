@@ -25,9 +25,7 @@
       <line x1="36" y1="117" x2="36" y2="134" stroke="#1f3b27" stroke-width="1.5"/>
       <text x="54" y="112" font-size="13" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">
         <tspan fill="#26a641">2646624</tspan>
-        <tspan fill="#e6edf3"> </tspan><tspan fill="#39d353" font-weight="600">(HEAD -&gt; main) </tspan><tspan fill="#e6edf3">Aspiring AI/ML Engineer | Engineering Student
-
-Learning by bu…</tspan>
+        <tspan fill="#e6edf3"> </tspan><tspan fill="#39d353" font-weight="600">(HEAD -&gt; main) </tspan><tspan fill="#e6edf3">Aspiring AI/ML Engineer</tspan>
       </text>
       <text x="822" y="112" text-anchor="end" fill="#6e7681" font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">now</text>
     </g><g class="line" style="animation-delay:0.40s">
