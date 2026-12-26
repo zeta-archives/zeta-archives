@@ -392,7 +392,7 @@ def build_hero(user, avatar_img):
   <rect x="0.5" y="0.5" width="{W - 1}" height="{H - 1}" rx="12" fill="{BG}" stroke="{BORDER}"/>
   <circle cx="135" cy="127" r="102" fill="#0d1510" stroke="#182a1e" stroke-width="1"/>
   {avatar_svg}
-  <text x="290" y="45" fill="#7d8590" font-size="13" font-family="{FONT}">~/{esc(login)} $ whoami</text>
+  <text x="290" y="45" fill="#7d8590" font-size="13" font-family="{FONT}">~/{esc(login)} $ Vibhanshu Karna</text>
   {"".join(name_rects)}
   {legend_squares(705, 134)}
   <text x="290" y="172" fill="#e6edf3" font-size="18" font-weight="700" font-family="{FONT}">{esc(bio)}</text>
