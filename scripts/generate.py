@@ -1,3 +1,4 @@
+import base64
 import hashlib
 import html
 import math
@@ -6,16 +7,29 @@ from datetime import datetime, timezone
 from io import BytesIO
 
 import requests
-from PIL import Image
+from PIL import Image, ImageEnhance, ImageOps
 
 GH_USERNAME = os.environ["GH_USERNAME"]
 GH_TOKEN = os.environ["GH_TOKEN"]
+
+# Pick your avatar style (change this one word and re-run the workflow):
+#   "green_hd"    -> High-res 38x38 Commit Grid green mosaic (sharper & contrast-balanced)
+#   "color_pixel" -> High-res 38x38 square mosaic using your avatar's real colors
+#   "crisp_ring"  -> Crisp original HD avatar inside an animated green commit-square ring
+AVATAR_MODE = "green_hd"
 
 GREENS = ["#161b22", "#0e4429", "#006d32", "#26a641", "#39d353"]
 WAFFLE_COLORS = ["#39d353", "#26a641", "#006d32", "#0e4429", "#8b949e"]
 BG = "#0b100d"
 BORDER = "#1b2e22"
 FONT = "ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace"
+
+BAYER_4X4 = [
+    [0, 8, 2, 10],
+    [12, 4, 14, 6],
+    [3, 11, 1, 9],
+    [15, 7, 13, 5],
+]
 
 FONT_5X7 = {
     "A": ["01110", "10001", "10001", "11111", "10001", "10001", "10001"],
@@ -63,21 +77,15 @@ FONT_5X7 = {
 COMMON_STYLE = """
 <style>
   @keyframes popIn {
-    0% { opacity: 0; transform: scale(0.5); }
-    8% { opacity: 1; transform: scale(1); }
-    85% { opacity: 1; transform: scale(1); }
-    95% { opacity: 0.12; transform: scale(0.85); }
-    100% { opacity: 0; transform: scale(0.5); }
+    0% { opacity: 0; transform: scale(0.45); }
+    100% { opacity: 1; transform: scale(1); }
   }
   @keyframes fadeSlide {
     0% { opacity: 0; transform: translateY(4px); }
-    10% { opacity: 1; transform: translateY(0); }
-    88% { opacity: 1; transform: translateY(0); }
-    96% { opacity: 0.2; }
-    100% { opacity: 0; }
+    100% { opacity: 1; transform: translateY(0); }
   }
-  .pop { opacity: 0; transform-box: fill-box; transform-origin: center; animation: popIn 14s ease-in-out infinite; }
-  .line { opacity: 0; animation: fadeSlide 14s ease-out infinite; }
+  .pop { opacity: 0; transform-box: fill-box; transform-origin: center; animation: popIn 0.55s ease-out both; }
+  .line { opacity: 0; animation: fadeSlide 0.6s ease-out both; }
 </style>
 """
 
@@ -89,7 +97,7 @@ query($login: String!) {
     bio
     location
     company
-    avatarUrl(size: 160)
+    avatarUrl(size: 320)
     websiteUrl
     socialAccounts(first: 4) {
       nodes {
@@ -179,9 +187,9 @@ def fetch_avatar(url):
     try:
         r = requests.get(url, timeout=20)
         r.raise_for_status()
-        return Image.open(BytesIO(r.content)).convert("L")
+        return Image.open(BytesIO(r.content)).convert("RGB")
     except Exception:
-        return Image.new("L", (20, 20), color=140)
+        return Image.new("RGB", (200, 200), color=(38, 166, 65))
 
 
 def compute_streaks(weeks):
@@ -241,7 +249,7 @@ def header_progress_bar(x, y, count=18, size=6, gap=3, base_delay=0.0):
     out = []
     for i in range(count):
         col = GREENS[1 + (i % 4)] if i < count - 2 else GREENS[4]
-        delay = base_delay + i * 0.06
+        delay = base_delay + i * 0.05
         out.append(
             f'<rect x="{x + i * (size + gap)}" y="{y}" width="{size}" height="{size}" rx="1.5" '
             f'fill="{col}" class="pop" style="animation-delay:{delay:.2f}s"/>'
@@ -257,25 +265,92 @@ def legend_squares(x, y):
     return "".join(out)
 
 
-def build_hero(user, avatar_img):
-    W, H = 850, 260
-    img = avatar_img.resize((20, 20), Image.Resampling.BILINEAR)
-    px = img.load()
-    av_rects = []
-    ax0, ay0, cell, gap = 36, 28, 8.5, 1.5
-    cx, cy, r_max = 9.5, 9.5, 9.8
-    for r in range(20):
-        for c in range(20):
+def render_avatar_svg(avatar_img, mode=AVATAR_MODE, grid=38):
+    if mode == "crisp_ring":
+        hd = avatar_img.convert("RGB").resize((220, 220), Image.Resampling.LANCZOS)
+        buf = BytesIO()
+        hd.save(buf, format="PNG", optimize=True)
+        b64 = base64.b64encode(buf.getvalue()).decode("ascii")
+        ring = []
+        cx, cy, radius = 135.0, 127.0, 99.0
+        for i in range(36):
+            ang = (2 * math.pi * i) / 36 - math.pi / 2
+            x = cx + radius * math.cos(ang) - 4.0
+            y = cy + radius * math.sin(ang) - 4.0
+            ring.append(
+                f'<rect x="{x:.1f}" y="{y:.1f}" width="8" height="8" rx="2" '
+                f'fill="{GREENS[1 + (i % 4)]}" class="pop" style="animation-delay:{i * 0.025:.2f}s"/>'
+            )
+        return (
+            '<defs><clipPath id="avClip"><circle cx="135" cy="127" r="90"/></clipPath></defs>'
+            + "".join(ring)
+            + f'<image href="data:image/png;base64,{b64}" x="45" y="37" width="180" height="180" '
+              'clip-path="url(#avClip)" preserveAspectRatio="xMidYMid slice"/>'
+            + '<circle cx="135" cy="127" r="90" fill="none" stroke="#39d353" stroke-width="1.5" stroke-opacity="0.45"/>'
+        )
+
+    img = avatar_img.convert("RGB")
+    cx = cy = (grid - 1) / 2.0
+    r_max = grid / 2.0 - 0.1
+    total_px = 200.0
+    step = total_px / grid
+    gap = max(0.55, step * 0.13)
+    cell = step - gap
+    ax0, ay0 = 35.0, 27.0
+    rects = []
+
+    if mode == "color_pixel":
+        img = ImageEnhance.Contrast(img).enhance(1.12)
+        img = ImageEnhance.Sharpness(img).enhance(1.4)
+        small = img.resize((grid, grid), Image.Resampling.LANCZOS)
+        px = small.load()
+        for r in range(grid):
+            for c in range(grid):
+                if math.hypot(c - cx, r - cy) > r_max:
+                    continue
+                R, G, B = px[c, r]
+                delay = (r + c) * 0.015
+                rects.append(
+                    f'<rect x="{ax0 + c * step:.1f}" y="{ay0 + r * step:.1f}" '
+                    f'width="{cell:.1f}" height="{cell:.1f}" rx="1.1" fill="#{R:02x}{G:02x}{B:02x}" '
+                    f'class="pop" style="animation-delay:{delay:.2f}s"/>'
+                )
+        return "".join(rects)
+
+    # Default: "green_hd" (38x38 adaptive-contrast GitHub-green mosaic with light Bayer dithering)
+    img = ImageOps.autocontrast(img, cutoff=1)
+    img = ImageEnhance.Contrast(img).enhance(1.25)
+    img = ImageEnhance.Sharpness(img).enhance(1.6)
+    gray = img.convert("L").resize((grid, grid), Image.Resampling.LANCZOS)
+    px = gray.load()
+    vals = sorted(
+        px[c, r] for r in range(grid) for c in range(grid) if math.hypot(c - cx, r - cy) <= r_max
+    )
+    n = len(vals)
+    cuts = [vals[int(n * p)] for p in (0.16, 0.36, 0.58, 0.80)]
+    for i in range(1, 4):
+        if cuts[i] <= cuts[i - 1]:
+            cuts[i] = min(254, cuts[i - 1] + 1)
+
+    for r in range(grid):
+        for c in range(grid):
             if math.hypot(c - cx, r - cy) > r_max:
                 continue
-            lum = px[c, r]
-            lvl = 0 if lum < 40 else (1 if lum < 95 else (2 if lum < 150 else (3 if lum < 205 else 4)))
-            delay = (r + c) * 0.045
-            av_rects.append(
-                f'<rect x="{ax0 + c * (cell + gap):.1f}" y="{ay0 + r * (cell + gap):.1f}" '
-                f'width="{cell:.1f}" height="{cell:.1f}" rx="2" fill="{GREENS[lvl]}" '
+            dither = (BAYER_4X4[r % 4][c % 4] / 16.0 - 0.5) * 14.0
+            v = px[c, r] + dither
+            lvl = sum(1 for t in cuts if v > t)
+            delay = (r + c) * 0.015
+            rects.append(
+                f'<rect x="{ax0 + c * step:.1f}" y="{ay0 + r * step:.1f}" '
+                f'width="{cell:.1f}" height="{cell:.1f}" rx="1.1" fill="{GREENS[lvl]}" '
                 f'class="pop" style="animation-delay:{delay:.2f}s"/>'
             )
+    return "".join(rects)
+
+
+def build_hero(user, avatar_img):
+    W, H = 850, 260
+    avatar_svg = render_avatar_svg(avatar_img, mode=AVATAR_MODE)
 
     display_name = (user["name"] or user["login"]).upper()
     cols = []
@@ -316,7 +391,7 @@ def build_hero(user, avatar_img):
   {COMMON_STYLE}
   <rect x="0.5" y="0.5" width="{W - 1}" height="{H - 1}" rx="12" fill="{BG}" stroke="{BORDER}"/>
   <circle cx="135" cy="127" r="102" fill="#0d1510" stroke="#182a1e" stroke-width="1"/>
-  {"".join(av_rects)}
+  {avatar_svg}
   <text x="290" y="45" fill="#7d8590" font-size="13" font-family="{FONT}">~/{esc(login)} $ whoami</text>
   {"".join(name_rects)}
   {legend_squares(705, 134)}
@@ -341,7 +416,7 @@ def build_about(user, top_langs, total_contribs, repo_count):
     rows = []
     for idx, (h, branch, msg, meta) in enumerate(commits):
         y = 112 + idx * 27
-        delay = 0.25 + idx * 0.28
+        delay = 0.2 + idx * 0.2
         line_seg = f'<line x1="36" y1="{y + 5}" x2="36" y2="{y + 22}" stroke="#1f3b27" stroke-width="1.5"/>' if idx < 3 else ""
         branch_tspan = f'<tspan fill="#39d353" font-weight="600">{esc(branch)}</tspan>' if branch else ""
         rows.append(f'''<g class="line" style="animation-delay:{delay:.2f}s">
@@ -386,7 +461,7 @@ def build_stats(stats):
             y = base_y - (r + 1) * (sq + gap)
             shade_idx = min(4, 1 + int((r / max(rows_count - 1, 1)) * 3))
             for c in range(3):
-                delay = 0.2 + idx * 0.15 + r * 0.05
+                delay = 0.15 + idx * 0.12 + r * 0.04
                 bars.append(
                     f'<rect x="{bx + c * (sq + gap):.1f}" y="{y:.1f}" width="{sq}" height="{sq}" rx="2" '
                     f'fill="{GREENS[shade_idx]}" class="pop" style="animation-delay:{delay:.2f}s"/>'
@@ -432,7 +507,7 @@ def build_languages(top_langs):
     wx0, wy0, sq, gap = 26, 74, 15, 3
     for idx in range(100):
         col, row = divmod(idx, 10)
-        delay = 0.15 + (col * 10 + row) * 0.015
+        delay = 0.12 + (col * 10 + row) * 0.012
         waffle.append(
             f'<rect x="{wx0 + col * (sq + gap)}" y="{wy0 + row * (sq + gap)}" width="{sq}" height="{sq}" rx="2.5" '
             f'fill="{cell_colors[idx]}" class="pop" style="animation-delay:{delay:.2f}s"/>'
@@ -478,7 +553,7 @@ def build_contributions(weeks, total_contribs, streaks):
                     months.append(f'<text x="{gx0 + wi * (sq + gap):.1f}" y="82" fill="#7d8590" font-size="10" font-family="{FONT}">{m_lbl}</text>')
                     seen_month = m_lbl
             lvl = lvl_map.get(day["contributionLevel"], 0)
-            delay = 0.1 + wi * 0.035 + di * 0.015
+            delay = 0.08 + wi * 0.025 + di * 0.012
             cells.append(
                 f'<rect x="{gx0 + wi * (sq + gap):.1f}" y="{gy0 + di * (sq + gap):.1f}" width="{sq}" height="{sq}" rx="2" '
                 f'fill="{GREENS[lvl]}" class="pop" style="animation-delay:{delay:.2f}s"/>'
@@ -520,7 +595,7 @@ def build_projects_header():
   {mini_grid_icon(24, 20)}
   <text x="48" y="33" fill="#e6edf3" font-size="15" font-weight="700" font-family="{FONT}">Projects</text>
   <text x="132" y="33" fill="#6e7681" font-size="12" font-family="{FONT}">click a card to open it</text>
-  {header_progress_bar(660, 25, 18, 6, 3, 0.3)}
+  {header_progress_bar(660, 25, 18, 6, 3, 0.25)}
 </svg>'''
 
 
@@ -531,7 +606,7 @@ def build_project_card(repo, login, idx):
     lang = (repo.get("primaryLanguage") or {}).get("name") or "Code"
     lang_color = (repo.get("primaryLanguage") or {}).get("color") or "#39d353"
     stars = fmt_num(repo.get("stargazerCount", 0))
-    delay = 0.15 + idx * 0.15
+    delay = 0.12 + idx * 0.12
     return f'''<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}">
   {COMMON_STYLE}
   <rect x="0.5" y="0.5" width="{W - 1}" height="{H - 1}" rx="12" fill="{BG}" stroke="{BORDER}"/>
@@ -553,7 +628,7 @@ def build_link_button(label, idx):
     arrow_pts = [(1, 0), (2, 0), (3, 0), (4, 0), (4, 1), (3, 1), (4, 2), (2, 2), (4, 3), (1, 3), (0, 4)]
     arrow = [
         f'<rect x="{298 + c * 6}" y="{22 + r * 6}" width="4.5" height="4.5" rx="1" '
-        f'fill="{GREENS[3 if (c + r) % 2 == 0 else 4]}" class="pop" style="animation-delay:{0.2 + idx * 0.15 + c * 0.04:.2f}s"/>'
+        f'fill="{GREENS[3 if (c + r) % 2 == 0 else 4]}" class="pop" style="animation-delay:{0.15 + idx * 0.12 + c * 0.035:.2f}s"/>'
         for c, r in arrow_pts
     ]
     return f'''<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}">
@@ -569,7 +644,7 @@ def build_footer(login):
     W, H = 850, 128
     bar = [
         f'<rect x="{26 + i * 18.1:.1f}" y="58" width="13" height="13" rx="2.5" '
-        f'fill="{GREENS[2 + (i % 3)] if i < 42 else GREENS[4]}" class="pop" style="animation-delay:{0.15 + i * 0.045:.2f}s"/>'
+        f'fill="{GREENS[2 + (i % 3)] if i < 42 else GREENS[4]}" class="pop" style="animation-delay:{0.1 + i * 0.035:.2f}s"/>'
         for i in range(44)
     ]
     return f'''<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}">
@@ -647,7 +722,6 @@ def main():
         with open(path, "w", encoding="utf-8") as f:
             f.write(content)
 
-    # Dynamically assemble README.md with zero hardcoded links or stats
     proj_rows = []
     for i in range(0, len(featured_repos), 2):
         row_items = []
