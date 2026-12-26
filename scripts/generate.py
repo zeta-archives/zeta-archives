@@ -16,7 +16,7 @@ GH_TOKEN = os.environ["GH_TOKEN"]
 #   "green_hd"    -> High-res 38x38 Commit Grid green mosaic (sharper & contrast-balanced)
 #   "color_pixel" -> High-res 38x38 square mosaic using your avatar's real colors
 #   "crisp_ring"  -> Crisp original HD avatar inside an animated green commit-square ring
-AVATAR_MODE = "green_hd"
+AVATAR_MODE = "color_pixel"
 
 GREENS = ["#161b22", "#0e4429", "#006d32", "#26a641", "#39d353"]
 WAFFLE_COLORS = ["#39d353", "#26a641", "#006d32", "#0e4429", "#8b949e"]
