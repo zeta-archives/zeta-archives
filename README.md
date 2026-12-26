@@ -1,28 +1,24 @@
-<p>
-  <a href="https://github.com/zeta-archives">
-    <picture><source media="(prefers-color-scheme: dark)" srcset="https://www.gitskins.com/api/section/skin-hero?username=zeta-archives&amp;skin=blueprint-cad&amp;avatar=https%3A%2F%2Favatars.githubusercontent.com%2Fu%2F328678110%3Fu%3D23d7e3b5055cba2f768ee07218d675566d6f3c89%26v%3D4&amp;mode=dark"><img src="https://www.gitskins.com/api/section/skin-hero?username=zeta-archives&amp;skin=blueprint-cad&amp;avatar=https%3A%2F%2Favatars.githubusercontent.com%2Fu%2F328678110%3Fu%3D23d7e3b5055cba2f768ee07218d675566d6f3c89%26v%3D4&amp;mode=light" alt="zeta-archives — Architectural Blueprint CAD" width="100%"></picture>
-  </a>
-</p>
+<div align="center">
 
-<p>
-  <a href="https://github.com/zeta-archives"><picture><source media="(prefers-color-scheme: dark)" srcset="https://www.gitskins.com/api/section/skin-link?username=zeta-archives&amp;skin=blueprint-cad&amp;k=github&amp;i=0&amp;mode=dark"><img src="https://www.gitskins.com/api/section/skin-link?username=zeta-archives&amp;skin=blueprint-cad&amp;k=github&amp;i=0&amp;mode=light" alt="@zeta-archives" height="32"></picture></a>
-  <a href="https://github.com/zeta-archives/VISION"><picture><source media="(prefers-color-scheme: dark)" srcset="https://www.gitskins.com/api/section/skin-link?username=zeta-archives&amp;skin=blueprint-cad&amp;k=flagship&amp;i=1&amp;r=VISION&amp;mode=dark"><img src="https://www.gitskins.com/api/section/skin-link?username=zeta-archives&amp;skin=blueprint-cad&amp;k=flagship&amp;i=1&amp;r=VISION&amp;mode=light" alt="VISION" height="32"></picture></a>
-  <a href="https://github.com/zeta-archives?tab=repositories"><picture><source media="(prefers-color-scheme: dark)" srcset="https://www.gitskins.com/api/section/skin-link?username=zeta-archives&amp;skin=blueprint-cad&amp;k=repos&amp;i=2&amp;mode=dark"><img src="https://www.gitskins.com/api/section/skin-link?username=zeta-archives&amp;skin=blueprint-cad&amp;k=repos&amp;i=2&amp;mode=light" alt="Repositories" height="32"></picture></a>
-</p>
+  <!-- Animated Terminal Header -->
+  <img src="https://readme-typing-svg.demolab.com?font=Fira+Code&weight=600&size=24&duration=2500&pause=1000&color=39D353&background=0D1117&center=true&vCenter=true&width=700&height=65&lines=~%2FYOUR_USERNAME+%24+whoami;%24+git+log+--graph+--oneline+--decorate;%24+git+push+origin+main" alt="Terminal Header" />
 
-<p>
-  <picture><source media="(prefers-color-scheme: dark)" srcset="https://www.gitskins.com/api/section/skin-head?username=zeta-archives&amp;skin=blueprint-cad&amp;n=1&amp;c=2&amp;mode=dark"><img src="https://www.gitskins.com/api/section/skin-head?username=zeta-archives&amp;skin=blueprint-cad&amp;n=1&amp;c=2&amp;mode=light" alt="Selected Repositories" width="100%"></picture>
-</p>
+  <br />
 
-<p>
-  <a href="https://github.com/zeta-archives/VISION"><picture><source media="(prefers-color-scheme: dark)" srcset="https://www.gitskins.com/api/section/skin-card?username=zeta-archives&amp;skin=blueprint-cad&amp;i=0&amp;r=VISION&amp;mode=dark"><img src="https://www.gitskins.com/api/section/skin-card?username=zeta-archives&amp;skin=blueprint-cad&amp;i=0&amp;r=VISION&amp;mode=light" alt="VISION" width="49%"></picture></a>&nbsp;<a href="https://github.com/zeta-archives/LIFE-TRACKER"><picture><source media="(prefers-color-scheme: dark)" srcset="https://www.gitskins.com/api/section/skin-card?username=zeta-archives&amp;skin=blueprint-cad&amp;i=1&amp;r=LIFE-TRACKER&amp;mode=dark"><img src="https://www.gitskins.com/api/section/skin-card?username=zeta-archives&amp;skin=blueprint-cad&amp;i=1&amp;r=LIFE-TRACKER&amp;mode=light" alt="LIFE-TRACKER" width="49%"></picture></a>
-</p>
+  <!-- Stats & Languages (Side-by-Side) -->
+  <p>
+    <img height="185" src="https://github-readme-stats.vercel.app/api?username=YOUR_USERNAME&show_icons=true&bg_color=0d1117&title_color=39d353&text_color=c9d1d9&icon_color=39d353&border_color=1f2937&border_radius=10" alt="GitHub Stats" />
+    <img height="185" src="https://github-readme-stats.vercel.app/api/top-langs/?username=YOUR_USERNAME&layout=compact&bg_color=0d1117&title_color=39d353&text_color=c9d1d9&border_color=1f2937&border_radius=10" alt="Top Languages" />
+  </p>
 
-<p>
-  <picture><source media="(prefers-color-scheme: dark)" srcset="https://www.gitskins.com/api/section/skin-head?username=zeta-archives&amp;skin=blueprint-cad&amp;n=2&amp;mode=dark"><img src="https://www.gitskins.com/api/section/skin-head?username=zeta-archives&amp;skin=blueprint-cad&amp;n=2&amp;mode=light" alt="Contribution Activity" width="100%"></picture>
-</p>
+  <!-- Live Contribution Streak -->
+  <p>
+    <img src="https://streak-stats.demolab.com/?user=YOUR_USERNAME&background=0d1117&border=1f2937&stroke=1f2937&ring=39d353&fire=39d353&currStreakNum=ffffff&sideNums=ffffff&currStreakLabel=39d353&sideLabels=8b949e&dates=8b949e&border_radius=10" alt="GitHub Streak" />
+  </p>
 
-<p>
-  <a href="https://github.com/zeta-archives"><picture><source media="(prefers-color-scheme: dark)" srcset="https://www.gitskins.com/api/section/skin-activity?username=zeta-archives&amp;skin=blueprint-cad&amp;mode=dark"><img src="https://www.gitskins.com/api/section/skin-activity?username=zeta-archives&amp;skin=blueprint-cad&amp;mode=light" alt="zeta-archives's contribution space shooter" width="100%"></picture></a>
-</p>
+  <!-- Live Contributions Graph -->
+  <p>
+    <img src="https://github-readme-activity-graph.vercel.app/graph?username=YOUR_USERNAME&bg_color=0d1117&color=39d353&line=26a641&point=39d353&area=true&area_color=196127&hide_border=false&custom_title=Contributions" alt="Contributions Graph" />
+  </p>
 
+</div>
