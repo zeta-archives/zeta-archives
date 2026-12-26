@@ -14,10 +14,10 @@
   <p><img src="./assets/projects_header.svg" width="100%" alt="Projects" /></p>
   <p>
     <a href="https://github.com/zeta-archives/VISION"><img src="./assets/project_1.svg" width="49%" alt="VISION" /></a>
-    <a href="https://github.com/zeta-archives/LIFE-TRACKER"><img src="./assets/project_2.svg" width="49%" alt="LIFE-TRACKER" /></a>
   </p>
 
   <p><a href="https://github.com/zeta-archives"><img src="./assets/link_1.svg" width="42%" alt="GitHub" /></a></p>
+  <p><a href="https://www.linkedin.com/in/vibhanshu-karna-28b263442"><img src="./assets/link_2.svg" width="42%" alt="Linkedin" /></a></p>
 
   <p><img src="./assets/footer.svg" width="100%" alt="Footer" /></p>
 
