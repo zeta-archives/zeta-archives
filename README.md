@@ -19,6 +19,7 @@
 
   <p><a href="https://github.com/zeta-archives"><img src="./assets/link_1.svg" width="42%" alt="GitHub" /></a></p>
   <p><a href="https://www.linkedin.com/in/vibhanshu-karna-28b263442"><img src="./assets/link_2.svg" width="42%" alt="Linkedin" /></a></p>
+  <p><a href="https://www.instagram.com/who.vb"><img src="./assets/link_3.svg" width="42%" alt="Instagram" /></a></p>
 
   <p><img src="./assets/footer.svg" width="100%" alt="Footer" /></p>
 
